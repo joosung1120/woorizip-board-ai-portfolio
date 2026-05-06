@@ -1,0 +1,80 @@
+.form {
+  display: grid;
+  gap: 12px;
+  border: 1px solid #eee;
+  border-radius: 12px;
+  padding: 14px;
+  background: #fff;
+}
+.row {
+  display: grid;
+  gap: 6px;
+}
+.row label {
+  font-weight: 800;
+}
+.row input,
+.row textarea,
+.row select {
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 10px;
+}
+.inline {
+  display: flex;
+  gap: 10px;
+}
+.inline button {
+  border: 1px solid #ddd;
+  background: #fff;
+  border-radius: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.actions button {
+  border: none;
+  background: #c9713f;
+  box-shadow: inset 0 0 0 1px #c9713f;
+  border-radius: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-weight: 800;
+  color: #fff;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease,
+    color 0.2s ease;
+}
+
+.actions button:hover:not(:disabled) {
+  background: #b86334;
+  box-shadow: inset 0 0 0 1px #b86334;
+}
+
+.actions button:disabled {
+  background: #f6ede7;
+  box-shadow: inset 0 0 0 1px #ead7c8;
+  color: #c7a892;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .grid2 {
+    grid-template-columns: 1fr;
+  }
+
+  .inline {
+    flex-direction: column;
+  }
+
+  .inline button {
+    width: 100%;
+  }
+}

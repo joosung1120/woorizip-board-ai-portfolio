@@ -1,0 +1,195 @@
+// src/features/board/pages/event/eventDetail.jsx
+import React from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+
+import { buildUploadUrl } from '../../../../app/config/env';
+import styles from '../notice/NoticeDetail.module.css';
+import FileDownloadButton from '../../components/FileDownloadButton';
+import { useEventDetail } from '../../hooks/useEventDetail';
+import { downloadEventFile } from '../../api/EventApi';
+
+const EDIT_PATH = (postNo) => `/event/${postNo}/edit`;
+const LIST_PATH = '/event';
+
+export default function EventDetail() {
+  const { postNo } = useParams();
+  const nav = useNavigate();
+
+  const { isAdmin, event, loading, deleting, error, handleDelete } =
+    useEventDetail({ postNo, nav });
+
+  if (loading) return <div className={styles.loading}>Loading.....</div>;
+  if (error) return <div className={styles.error}>{error}</div>;
+  if (!event) return <div className={styles.error}>데이터 없음</div>;
+
+  const title = event.postTitle || '(제목 없음)';
+  const writer = event.userName || '-';
+  const readCount = event.postViewCount ?? 0;
+  const enrollDate = event.postCreatedAt || '-';
+  const contentHtml = event.postContent || '';
+  const files = event.files || [];
+  const banner = event.bannerImage || null;
+  const isVisible = event.postVisibleYn !== false;
+
+  const bannerUrl = banner?.updatedFileName
+    ? buildUploadUrl('upload/event/banner', banner.updatedFileName)
+    : null;
+
+  const isImageFile = (f) => {
+    const name = (
+      f?.originalFileName ||
+      f?.updatedFileName ||
+      ''
+    ).toLowerCase();
+    return (
+      (typeof f?.fileType === 'string' && f.fileType.startsWith('image/')) ||
+      name.endsWith('.png') ||
+      name.endsWith('.jpg') ||
+      name.endsWith('.jpeg') ||
+      name.endsWith('.gif') ||
+      name.endsWith('.webp')
+    );
+  };
+
+  const getEventFileUrl = (f) => {
+    return buildUploadUrl('upload/event', f.updatedFileName);
+  };
+
+  const imageFiles = files.filter(isImageFile);
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.container}>
+        {bannerUrl && (
+          <div
+            style={{
+              marginBottom: 24,
+              borderRadius: 24,
+              overflow: 'hidden',
+              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.06)',
+              background: '#fff',
+            }}
+          >
+            <img
+              src={bannerUrl}
+              alt={title}
+              style={{
+                width: '100%',
+                display: 'block',
+                objectFit: 'cover',
+              }}
+            />
+          </div>
+        )}
+
+        <div className={styles.card}>
+          <h1 className={styles.postTitle}>{title}</h1>
+
+          {isAdmin && !isVisible && (
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                height: 32,
+                padding: '0 12px',
+                borderRadius: 999,
+                background: '#fff1f0',
+                color: '#b42318',
+                fontSize: 13,
+                fontWeight: 700,
+                marginBottom: 16,
+              }}
+            >
+              현재 사용자에게는 숨김 처리된 이벤트입니다.
+            </div>
+          )}
+
+          <div className={styles.metaRow}>
+            <span className={styles.metaItem}>작성자 {writer}</span>
+            <span className={styles.divider}>|</span>
+            <span className={styles.metaItem}>등록일 {enrollDate}</span>
+            <span className={styles.divider}>|</span>
+            <span className={styles.metaItem}>조회수 {readCount}</span>
+          </div>
+
+          <section className={styles.section}>
+            <h2 className={styles.sectionTitle}>첨부파일</h2>
+
+            <div className={styles.sectionBox}>
+              {files.length > 0 ? (
+                <div className={styles.fileList}>
+                  {files.map((f) => (
+                    <div
+                      key={f.fileNo || f.updatedFileName || f.originalFileName}
+                      className={styles.fileItem}
+                    >
+                      <FileDownloadButton
+                        postNo={postNo}
+                        file={f}
+                        downloadFn={downloadEventFile}
+                        className={styles.fileButton}
+                      />
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className={styles.emptyText}>첨부파일 없음</div>
+              )}
+            </div>
+          </section>
+
+          <section className={styles.section}>
+            <h2 className={styles.sectionTitle}>내용</h2>
+
+            <div className={styles.contentBox}>
+              {imageFiles.length > 0 && (
+                <div className={styles.imageList}>
+                  {imageFiles.map((f) => (
+                    <img
+                      key={f.fileNo || f.updatedFileName || f.originalFileName}
+                      src={getEventFileUrl(f)}
+                      alt={f.originalFileName || '첨부 이미지'}
+                      className={styles.contentImage}
+                    />
+                  ))}
+                </div>
+              )}
+
+              <div
+                className={styles.content}
+                dangerouslySetInnerHTML={{ __html: contentHtml }}
+              />
+            </div>
+          </section>
+
+          <div className={styles.buttonGroup}>
+            <Link to={LIST_PATH} className={styles.button}>
+              목록으로
+            </Link>
+
+            {isAdmin && (
+              <>
+                <button
+                  type="button"
+                  className={styles.button}
+                  onClick={() => nav(EDIT_PATH(postNo))}
+                >
+                  수정하기
+                </button>
+
+                <button
+                  type="button"
+                  className={styles.button}
+                  onClick={handleDelete}
+                  disabled={deleting}
+                >
+                  {deleting ? '삭제 중...' : '삭제하기'}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,46 @@
+/* src/components/common/PagingView.module.css */
+
+.pagingContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.btn {
+  height: 36px;
+  min-width: 36px;
+  padding: 0 14px;
+  border: 1px solid #c9713f;
+  border-radius: 10px;
+  background: #c9713f;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: #b86334;
+  background: #b86334;
+}
+
+.active {
+  border-color: #8f4d2c;
+  background: #8f4d2c;
+  color: #fff;
+}
+
+.btn:disabled {
+  border: 1px solid #ead7c8;
+  background: #f6ede7;
+  color: #c7a892;
+  cursor: not-allowed;
+}
+
+.ellipsis {
+  padding: 0 4px;
+  color: #8a4c2d;
+  font-weight: 700;
+}
